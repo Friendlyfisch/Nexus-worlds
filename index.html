@@ -15,9 +15,22 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}.br
 .quest{background:#ffffff12;border:1px solid #ffffff26;border-radius:15px;padding:12px;margin-top:13px}.questline{display:flex;justify-content:space-between;font-size:12px;color:#d9eaff}.track{height:8px;border-radius:10px;background:#07152c;margin-top:8px;overflow:hidden}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#61f1d0,#f6df75);transition:width .25s}
 .overlay{display:none;position:fixed;inset:0;background:#081226ed;z-index:5;padding:16px;overflow:auto}.overlay.show{display:flex;align-items:center;justify-content:center}.modal{width:min(100%,520px);background:linear-gradient(150deg,#263f70,#111d3d);border:1px solid #8ce8e7;border-radius:20px;padding:15px;box-shadow:0 20px 70px #0009}.modalhead{display:flex;justify-content:space-between;align-items:center}.close{background:#ffffff18;border:1px solid #ffffff40;border-radius:10px;padding:5px 11px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}.cell{aspect-ratio:1;border:1px solid #ffffff42;border-radius:12px;background:linear-gradient(145deg,#375987,#172b52);font-size:clamp(23px,7vw,34px);box-shadow:0 3px 0 #0b1530}.cell:active{transform:scale(.94)}.note{color:#c6def4;font-size:12px;min-height:34px;text-align:center}.modalstats{display:flex;justify-content:space-around;background:#ffffff12;border-radius:12px;padding:9px;font-size:13px}.modalstats b{color:#ffe28c}
 footer{text-align:center;color:#8da9c8;font-size:10px;margin-top:16px}
+
+.dragon{transform-box:fill-box;transform-origin:center;animation:dragonFloat 2.4s ease-in-out infinite}
+@keyframes dragonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.water{stroke-dasharray:18 12;animation:waterFlow .8s linear infinite}
+@keyframes waterFlow{to{stroke-dashoffset:-60}}
+.crystalPulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 3px #8ff)}50%{filter:drop-shadow(0 0 13px #8ff)}}
+.shopgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+.shopitem{background:#ffffff12;border:1px solid #ffffff30;border-radius:14px;padding:12px;text-align:center}
+.shopitem .emoji{font-size:34px}.shopitem b{display:block;margin:4px 0}.shopitem small{color:#c7def4;display:block;margin-bottom:8px}
+.buy{background:linear-gradient(100deg,#ffcf62,#f39a42);color:#4b2b35;border:0;border-radius:10px;padding:8px 12px;font-weight:900;width:100%}.buy:disabled{opacity:.45}
+.soundbtn{background:#ffffff18;border:1px solid #ffffff35;border-radius:12px;padding:8px 10px;font-size:12px}
+.nav{grid-template-columns:repeat(5,1fr)}
 </style></head>
 <body><main id="app">
-<header><div class="brand">NEXUS<span>WORLDS</span></div><div class="profile"><div class="avatar">🧑🏻‍🚀</div><div><b>Abenteurer</b><br><span style="color:#b9d8f1">Level <strong id="playerlevel">1</strong></span></div></div></header>
+<header><div class="brand">NEXUS<span>WORLDS</span></div><div class="profile"><div class="avatar">🧑🏻‍🚀</div><div><b>Abenteurer</b><br><span style="color:#b9d8f1">Level <strong id="playerlevel">1</strong></span></div></div><button class="soundbtn" id="sound">🔊 Ton an</button></header>
 <div class="resources"><div class="res"><small>ENERGIE ⚡</small><b id="energy">20</b></div><div class="res"><small>GOLD 🪙</small><b id="gold">120</b></div><div class="res"><small>KRISTALLE 💎</small><b id="gems">8</b></div></div>
 <section class="hero">
 <svg class="scene" viewBox="0 0 640 430" role="img" aria-label="Magische schwebende Insel mit Wasserfall und Kristall">
@@ -40,20 +53,28 @@ footer{text-align:center;color:#8da9c8;font-size:10px;margin-top:16px}
 <div class="banner">✨ EMERALD ISLAND · WELT 01</div><div class="welcome"><div class="buddy">🐉</div><div><b>Willkommen in Nexus Worlds!</b><small>Dein Abenteuer beginnt jetzt. Sammle Magie und baue deine Insel aus.</small></div></div>
 </section>
 <div class="section"><b>Deine Welt</b><small>Dein magisches Zuhause</small></div>
-<div class="nav"><button onclick="toast('Deine Insel ist dein Zuhause!')"><span>🏝️</span>Insel</button><button onclick="toast('Sammle Energie, um neue Gebäude zu bauen!')"><span>🏡</span>Bauen</button><button onclick="toast('Dein kleiner Drache wartet auf neue Freunde!')"><span>🐲</span>Kreaturen</button><button onclick="toast('Deine Sammlung wächst mit jedem Abenteuer!')"><span>📚</span>Sammlung</button></div>
+<div class="nav"><button onclick="toast('Deine Insel ist dein Zuhause!')"><span>🏝️</span>Insel</button><button onclick="toast('Sammle Energie, um neue Gebäude zu bauen!')"><span>🏡</span>Bauen</button><button onclick="toast('Dein kleiner Drache wartet auf neue Freunde!')"><span>🐲</span>Kreaturen</button><button onclick="toast('Deine Sammlung wächst mit jedem Abenteuer!')"><span>📚</span>Sammlung</button><button onclick="openShop()"><span>🛍️</span>Shop</button></div>
 <button class="play" id="play">💎 KRISTALL-CHALLENGE SPIELEN&nbsp; ›</button>
 <div class="quest"><div class="questline"><b>📜 Tagesmission</b><span id="questcount">0 / 5 Kristalle</span></div><div class="track"><i id="progress"></i></div></div>
 <footer>NEXUS WORLDS · DEIN ABENTEUER BEGINNT</footer>
 </main>
 <div class="overlay" id="overlay"><div class="modal"><div class="modalhead"><div><div style="font-size:11px;color:#a9e9f4;letter-spacing:2px">MINISPIEL · WELT 01</div><h2 style="margin:2px 0">💎 Kristall-Challenge</h2></div><button class="close" id="close">✕</button></div><p style="font-size:13px;color:#c9e2f5;margin:5px 0">Tippe zwei gleiche Kristalle direkt nebeneinander an, um sie zu verschmelzen.</p><div class="modalstats"><span>Energie <b id="e2">20</b></span><span>Züge <b id="moves">15</b></span><span>Punkte <b id="score">0</b></span></div><div class="grid" id="grid"></div><div class="note" id="note">Wähle zwei gleiche Nachbar-Kristalle.</div><button class="play" id="again" style="margin-top:5px">↻ Neue Runde</button></div></div>
+<div class="overlay" id="shopOverlay"><div class="modal"><div class="modalhead"><div><div style="font-size:11px;color:#a9e9f4;letter-spacing:2px">INSEL-MARKT</div><h2 style="margin:2px 0">🛍️ Kristall-Shop</h2></div><button class="close" id="shopClose">✕</button></div><p style="font-size:13px;color:#c9e2f5">Gib dein Gold aus, um deine Insel zu verschönern.</p><div class="modalstats"><span>Dein Gold <b id="shopGold">120</b> 🪙</span><span>Extras <b id="owned">0</b></span></div><div class="shopgrid" id="shopGrid"></div><div class="note" id="shopNote">Wähle eine Dekoration.</div></div></div>
 <script>
 const $=id=>document.getElementById(id);let energy=20,gold=120,gems=8,found=0,score=0,moves=15,board=[],selected=-1;
 const jewels=['🔹','💜','💚','🧡','❤️'];
 function toast(t){let n=document.createElement('div');n.textContent=t;n.style.cssText='position:fixed;z-index:9;bottom:25px;left:50%;transform:translateX(-50%);background:#14294e;border:1px solid #8ce8e7;border-radius:14px;padding:12px 16px;box-shadow:0 5px 25px #0008;text-align:center;width:max-content;max-width:90%';document.body.appendChild(n);setTimeout(()=>n.remove(),1900)}
-function stats(){ $('energy').textContent=energy;$('gold').textContent=gold;$('gems').textContent=gems;$('e2').textContent=energy;$('score').textContent=score;$('moves').textContent=moves;$('questcount').textContent=Math.min(found,5)+' / 5 Kristalle';$('progress').style.width=Math.min(found/5*100,100)+'%';$('playerlevel').textContent=1+Math.floor(found/5)}
+let soundOn=true,audioCtx=null,owned=0;
+function beep(freq=520,duration=.11){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
+const goods=[{emoji:'🌸',name:'Zauberbaum',price:35,desc:'Blühende Insel-Deko.'},{emoji:'🏮',name:'Kristalllaterne',price:50,desc:'Magisches Licht.'},{emoji:'🐣',name:'Mini-Begleiter',price:75,desc:'Ein neuer Freund.'},{emoji:'⛲',name:'Mondbrunnen',price:100,desc:'Ein besonderer Brunnen.'}];
+function openShop(){$('shopOverlay').classList.add('show');renderShop();beep(660)}
+function renderShop(){$('shopGold').textContent=gold;$('owned').textContent=owned;let box=$('shopGrid');box.innerHTML='';goods.forEach(item=>{let b=document.createElement('div');b.className='shopitem';b.innerHTML='<div class="emoji">'+item.emoji+'</div><b>'+item.name+'</b><small>'+item.desc+'</small><button class="buy" '+(gold<item.price?'disabled':'')+'>🪙 '+item.price+' kaufen</button>';b.querySelector('button').onclick=()=>{if(gold<item.price)return;gold-=item.price;owned++;stats();renderShop();$('shopNote').textContent='✨ '+item.name+' gekauft!';beep(820,.2)};box.appendChild(b)})}
+$('shopClose').onclick=()=>$('shopOverlay').classList.remove('show');
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Ton an':'🔇 Ton aus';if(soundOn)beep(700)};
+function stats(){ $('energy').textContent=energy;$('gold').textContent=gold;$('gems').textContent=gems;$('e2').textContent=energy;$('score').textContent=score;$('moves').textContent=moves;$('questcount').textContent=Math.min(found,5)+' / 5 Kristalle';$('progress').style.width=Math.min(found/5*100,100)+'%';$('playerlevel').textContent=1+Math.floor(found/5);if($('shopOverlay').classList.contains('show'))$('shopGold').textContent=gold}
 function start(){board=Array.from({length:25},()=>Math.floor(Math.random()*4));selected=-1;moves=15;score=0;render()}
 function render(){let g=$('grid');g.innerHTML='';board.forEach((v,i)=>{let b=document.createElement('button');b.className='cell';b.textContent=jewels[v];b.style.outline=selected===i?'3px solid #ffe27d':'none';b.onclick=()=>tap(i);g.appendChild(b)}) ;stats()}
 function tap(i){if(moves<=0)return;if(selected<0){selected=i;render();return}if(i===selected){selected=-1;render();return}let adj=Math.abs(i%5-selected%5)+Math.abs(Math.floor(i/5)-Math.floor(selected/5))===1;if(!adj||board[i]!==board[selected]){selected=i;render();$('note').textContent='Wähle einen gleichen Kristall direkt daneben.';return}
-let level=board[i];board[i]=(level+1)%5;board[selected]=Math.floor(Math.random()*4);selected=-1;moves--;let gain=(level+1)*5;energy+=gain;score+=gain*10;found++;gold+=3;$('note').textContent='✨ Verschmolzen! +'+gain+' Energie';render();if(moves===0)$('note').textContent='Runde beendet! Starte eine neue Runde.'}
+let level=board[i];board[i]=(level+1)%5;board[selected]=Math.floor(Math.random()*4);selected=-1;moves--;let gain=(level+1)*5;energy+=gain;score+=gain*10;found++;gold+=3;beep(440+level*100,.14);$('note').textContent='✨ Verschmolzen! +'+gain+' Energie';render();if(moves===0)$('note').textContent='Runde beendet! Starte eine neue Runde.'}
 $('play').onclick=()=>{$('overlay').classList.add('show');start()};$('close').onclick=()=>$('overlay').classList.remove('show');$('again').onclick=start;stats();
 </script></body></html>
